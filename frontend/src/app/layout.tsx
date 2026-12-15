@@ -1,38 +1,69 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { QueryProvider } from "@/providers/query-provider";
 import { Toaster } from "sonner";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { siteConfig } from "@/config/site";
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
+import { RouteTransitionLoader } from "@/components/motion/route-transition-loader";
+import { getSiteSettings } from "@/lib/content";
+import { ChatWidget } from "@/components/layout/chat-widget";
 
 export const metadata: Metadata = {
-  title: "Agency Portfolio & Management System",
-  description: "Built with Next.js, TanStack Query, Zod, Express & Prisma",
+  metadataBase: new URL(siteConfig.url),
+  title: {
+    default: "Astramind — Digital, with direction",
+    template: "%s — Astramind",
+  },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  openGraph: {
+    type: "website",
+    siteName: siteConfig.name,
+    title: "Astramind — Digital, with direction",
+    description: siteConfig.description,
+    locale: "en_GB",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Astramind — Digital, with direction",
+    description: siteConfig.description,
+  },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const settings = await getSiteSettings();
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: settings.brandName,
+    url: siteConfig.url,
+    logo: settings.logoUrl,
+    email: settings.email || undefined,
+    telephone: settings.phone || undefined,
+    address: settings.location || undefined,
+  };
+
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">
+    <html lang="en">
+      <body>
         <QueryProvider>
+          <Header settings={settings} />
           {children}
+          <Footer settings={settings} />
+          <ChatWidget />
           <Toaster richColors position="top-right" />
+          <RouteTransitionLoader />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
+            }}
+          />
         </QueryProvider>
       </body>
     </html>
