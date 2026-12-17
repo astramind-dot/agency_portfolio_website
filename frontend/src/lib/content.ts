@@ -28,33 +28,39 @@ async function getCachedCollection<T>(name: CollectionName, apiBase: string): Pr
   cacheLife("minutes");
   cacheTag(`public-content:${name}`);
 
-  if (apiBase) {
-    try {
-      const response = await fetch(`${apiBase}/api/v1/${name}`, {
-        headers: { Accept: "application/json" },
-      });
-      if (response.ok) {
-        const payload: unknown = await response.json();
-        const candidate = Array.isArray(payload)
-          ? payload
-          : payload && typeof payload === "object" && "data" in payload
-            ? (payload as { data: unknown }).data
-            : null;
-        if (Array.isArray(candidate)) return candidate as T[];
-        if (candidate && typeof candidate === "object" && "items" in candidate) {
-          const items = (candidate as { items: unknown }).items;
-          if (Array.isArray(items)) return items as T[];
-        }
+  // Try to fetch from internal API first (same server)
+  try {
+    const url = apiBase
+      ? `${apiBase}/api/v1/${name}`
+      : `http://localhost:${process.env.PORT || 3000}/api/v1/${name}`;
+
+    const response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      cache: "no-store", // Always fetch fresh data
+    });
+
+    if (response.ok) {
+      const payload: unknown = await response.json();
+      const candidate = Array.isArray(payload)
+        ? payload
+        : payload && typeof payload === "object" && "data" in payload
+          ? (payload as { data: unknown }).data
+          : null;
+      if (Array.isArray(candidate)) return candidate as T[];
+      if (candidate && typeof candidate === "object" && "items" in candidate) {
+        const items = (candidate as { items: unknown }).items;
+        if (Array.isArray(items)) return items as T[];
       }
-    } catch {
-      // A local seed keeps public pages available while the API is offline or not yet deployed.
     }
+  } catch (error) {
+    // A local seed keeps public pages available while the API is offline or not yet deployed.
+    console.log(`Using fallback data for ${name}`);
   }
 
   return fallback[name] as T[];
 }
 
-const apiBase = process.env.CONTENT_API_URL?.replace(/\/$/, "") ?? "";
+const apiBase = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "";
 
 export const getServices = () => getCachedCollection<Service>("services", apiBase);
 export const getProjects = () => getCachedCollection<Project>("projects", apiBase);
@@ -78,12 +84,19 @@ async function getCachedSiteSettings(apiBaseUrl: string): Promise<SiteSettings> 
   "use cache";
   cacheLife("minutes");
   cacheTag("public-content:site-settings");
-  if (!apiBaseUrl) return defaultSiteSettings;
+
   try {
-    const response = await fetch(`${apiBaseUrl}/api/v1/site-settings`, {
+    const url = apiBaseUrl
+      ? `${apiBaseUrl}/api/v1/site-settings`
+      : `http://localhost:${process.env.PORT || 3000}/api/v1/site-settings`;
+
+    const response = await fetch(url, {
       headers: { Accept: "application/json" },
+      cache: "no-store", // Always fetch fresh data
     });
+
     if (!response.ok) return defaultSiteSettings;
+
     const payload: unknown = await response.json();
     const outer =
       payload && typeof payload === "object" && "data" in payload
@@ -136,7 +149,8 @@ async function getCachedSiteSettings(apiBaseUrl: string): Promise<SiteSettings> 
       copyrightText: pickText("copyrightText", defaultSiteSettings.copyrightText),
       socialLinks,
     };
-  } catch {
+  } catch (error) {
+    console.log("Using default site settings");
     return defaultSiteSettings;
   }
 }

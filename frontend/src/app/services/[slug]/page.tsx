@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ProjectCard } from "@/components/sections/project-card";
 import { getProjects, getPublished, getServices } from "@/lib/content";
 import { siteConfig } from "@/config/site";
+import type { Project } from "@/types/content";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -50,15 +51,10 @@ async function ServiceDetailContent({ params }: Props) {
   const { slug } = await params;
   const service = getPublished(await getServices()).find((item) => item.slug === slug);
   if (!service) notFound();
-  const relatedProjects = getPublished(await getProjects())
-    .filter((project) =>
-      project.services.some(
-        (item) =>
-          service.title.toLowerCase().includes(item.toLowerCase()) ||
-          item.toLowerCase().includes(service.title.toLowerCase().split(" ")[0]),
-      ),
-    )
-    .slice(0, 2);
+
+  // Projects no longer have detailed service fields - skip related projects section
+  const relatedProjects: Project[] = [];
+
   const serviceJsonLd = {
     "@context": "https://schema.org",
     "@type": "Service",

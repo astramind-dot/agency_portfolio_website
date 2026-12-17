@@ -116,79 +116,46 @@ export const projects: Project[] = [
   {
     id: "project-lindenberg",
     title: "Lindenberg Apotheke",
-    slug: "lindenberg-apotheke",
     category: "Healthcare",
     summary: "A warmer digital front door for a local pharmacy and its community.",
-    industry: "Healthcare",
-    challenge:
-      "Make trusted advice, essential information and pharmacy services easier to find on every device.",
-    solution:
-      "A calm, accessible website with a clear service hierarchy, local search foundations and an easy-to-maintain content structure.",
-    outcome:
-      "A more useful online experience designed around the questions customers bring to the pharmacy.",
-    services: ["Website design", "Development", "SEO"],
-    tags: ["Vue.js", "Tailwind CSS", "SEO"],
     coverStyle: "cover-pharmacy",
     sortOrder: 1,
     status: "PUBLISHED",
     isConcept: true,
+    websiteUrl: "https://example.com/lindenberg",
   },
   {
     id: "project-geco",
     title: "Geco Consulting",
-    slug: "geco-consulting",
     category: "Professional services",
     summary: "A confident, content-led presence for a growing advisory team.",
-    industry: "Consulting",
-    challenge:
-      "Bring a complex set of expertise into a clear story that prospective clients can navigate.",
-    solution:
-      "A focused information architecture and CMS workflow that helps the team publish useful updates with confidence.",
-    outcome: "A more consistent way to explain services and start informed conversations.",
-    services: ["Strategy", "Website design", "Development"],
-    tags: ["Laravel", "CMS", "SEO"],
     coverStyle: "cover-geco",
     sortOrder: 2,
     status: "PUBLISHED",
     isConcept: true,
+    websiteUrl: "https://example.com/geco",
   },
   {
     id: "project-caresine",
     title: "Caresine",
-    slug: "caresine-commerce",
     category: "Commerce",
     summary: "A thoughtful storefront that makes product discovery feel effortless.",
-    industry: "E-commerce",
-    challenge:
-      "Create a product journey that feels simple on mobile while supporting a growing catalogue.",
-    solution:
-      "A considered commerce experience with clear product information, intuitive discovery and a streamlined checkout path.",
-    outcome: "A stronger foundation for product storytelling and day-to-day store operations.",
-    services: ["E-commerce", "UX and UI", "Development"],
-    tags: ["WooCommerce", "E-commerce", "UX"],
     coverStyle: "cover-caresine",
     sortOrder: 3,
     status: "PUBLISHED",
     isConcept: true,
+    websiteUrl: "https://example.com/caresine",
   },
   {
     id: "project-azrental",
     title: "AZ Rental",
-    slug: "az-rental-platform",
     category: "Property technology",
     summary: "A practical rental experience built to work just as well on the move.",
-    industry: "Property",
-    challenge:
-      "Help people understand available options and move through rental enquiries with less friction.",
-    solution:
-      "A responsive experience with clear property information and a more direct enquiry flow.",
-    outcome: "A digital platform designed to make each step of the rental search easier to follow.",
-    services: ["Product design", "Development", "SEO"],
-    tags: ["Django", "Responsive", "SEO"],
     coverStyle: "cover-rental",
     sortOrder: 4,
     status: "PUBLISHED",
     isConcept: true,
+    websiteUrl: "https://example.com/azrental",
   },
 ];
 

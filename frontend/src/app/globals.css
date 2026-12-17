@@ -790,6 +790,14 @@ summary:focus-visible {
 .project-art-compact {
   min-height: 240px;
 }
+.project-art-image {
+  z-index: 1;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.project-card-art-link:hover .project-art-image {
+  transform: scale(1.035);
+}
 .cover-pharmacy {
   background: #dce5d1;
   color: #344734;

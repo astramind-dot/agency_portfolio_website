@@ -5,12 +5,14 @@ import { ArrowUpRight, Play } from "lucide-react";
 import { useState } from "react";
 import type { Video } from "@/types/content";
 import { Reveal } from "@/components/motion/reveal";
+import { normalizeYouTubeVideoId } from "@/lib/youtube";
 
 export function VideoCard({ video, featured = false }: { video: Video; featured?: boolean }) {
   const [playing, setPlaying] = useState(false);
   const [playerLoading, setPlayerLoading] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
-  const imageUrl = `https://i.ytimg.com/vi/${encodeURIComponent(video.youtubeVideoId)}/hqdefault.jpg`;
+  const videoId = normalizeYouTubeVideoId(video.youtubeVideoId);
+  const imageUrl = `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
 
   return (
     <Reveal>
@@ -19,7 +21,7 @@ export function VideoCard({ video, featured = false }: { video: Video; featured?
           {playing ? (
             <>
               <iframe
-                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeVideoId)}?autoplay=1&rel=0`}
+                src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`}
                 title={video.title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
@@ -80,7 +82,7 @@ export function VideoCard({ video, featured = false }: { video: Video; featured?
           </div>
           <a
             className="video-external"
-            href={`https://www.youtube.com/watch?v=${encodeURIComponent(video.youtubeVideoId)}`}
+            href={`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`}
             target="_blank"
             rel="noreferrer"
             aria-label={`Open ${video.title} on YouTube`}
