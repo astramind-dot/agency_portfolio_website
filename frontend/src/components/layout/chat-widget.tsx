@@ -2,27 +2,44 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { MessageCircle, X } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { siteConfig } from "@/config/site";
 
-const chatOptions = [
-  {
-    label: "WhatsApp",
-    description: "Chat with us directly",
-    href: siteConfig.whatsappUrl,
-    icon: MessageCircle,
-    className: "chat-option-whatsapp",
-  },
-  {
-    label: "Facebook Messenger",
-    description: "Send us a message",
-    href: siteConfig.facebookMessengerUrl,
-    icon: null,
-    className: "chat-option-facebook",
-  },
-];
+type SiteSettings = {
+  whatsappUrl?: string;
+  facebookMessengerUrl?: string;
+  socialLinks?: Array<{ label: string; href: string }>;
+};
 
 export function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+
+  // Fetch dynamic settings from API
+  const { data: settings } = useQuery<{ settings: SiteSettings }>({
+    queryKey: ["site-settings"],
+    queryFn: async () => {
+      const response = await fetch("/api/v1/site-settings");
+      return response.json();
+    },
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  const chatOptions = [
+    {
+      label: "WhatsApp",
+      description: "Chat with us directly",
+      href: settings?.settings?.whatsappUrl || siteConfig.whatsappUrl,
+      icon: MessageCircle,
+      className: "chat-option-whatsapp",
+    },
+    {
+      label: "Facebook Messenger",
+      description: "Send us a message",
+      href: settings?.settings?.facebookMessengerUrl || siteConfig.facebookMessengerUrl,
+      icon: null,
+      className: "chat-option-facebook",
+    },
+  ];
 
   useEffect(() => {
     if (!isOpen) return;

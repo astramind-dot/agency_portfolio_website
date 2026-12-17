@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>We received your enquiry — <%= brandName %></title>
+</head>
+<body style="margin:0;padding:0;background-color:#f2f1eb;color:#171a16;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f1eb;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background-color:#ffffff;border:1px solid #dcdad0;border-radius:16px;overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#151815;padding:30px 32px;">
+              <span style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#d1ff75;color:#151815;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">
+                <%= brandName %>
+              </span>
+              <h1 style="margin:18px 0 8px;color:#ffffff;font-size:24px;line-height:1.25;font-weight:700;">
+                Thanks for reaching out, <%= name %>.
+              </h1>
+              <p style="margin:0;color:#c2c7be;font-size:14px;line-height:1.55;">
+                We’ve received your enquiry and will get back to you within two working days.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Intro -->
+          <tr>
+            <td style="padding:28px 32px 12px;">
+              <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#171a16;">
+                Hi <%= name %>,
+              </p>
+              <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#171a16;">
+                Thank you for sharing what you’re working on. Our team is reviewing your note and will reply with clear next steps—no pressure and no pitch deck required.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Summary Card -->
+          <tr>
+            <td style="padding:8px 32px 24px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f7f6f1;border:1px solid #e6e4db;border-radius:12px;">
+                <tr>
+                  <td style="padding:20px 22px;">
+                    <p style="margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6e736b;">
+                      Summary of your enquiry · Ref <span style="font-family:Consolas,monospace;color:#171a16;"><%= inquiryId %></span>
+                    </p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                      <tr>
+                        <td style="padding:8px 0;border-bottom:1px solid #e6e4db;font-size:13px;color:#6e736b;width:38%;">Service</td>
+                        <td style="padding:8px 0;border-bottom:1px solid #e6e4db;font-size:13px;color:#171a16;font-weight:600;"><%= service %></td>
+                      </tr>
+                      <tr>
+                        <td style="padding:8px 0;border-bottom:1px solid #e6e4db;font-size:13px;color:#6e736b;">Budget</td>
+                        <td style="padding:8px 0;border-bottom:1px solid #e6e4db;font-size:13px;color:#171a16;font-weight:600;"><%= budget %></td>
+                      </tr>
+                      <tr>
+                        <td style="padding:8px 0;border-bottom:1px solid #e6e4db;font-size:13px;color:#6e736b;">Timeline</td>
+                        <td style="padding:8px 0;border-bottom:1px solid #e6e4db;font-size:13px;color:#171a16;font-weight:600;"><%= timeline %></td>
+                      </tr>
+                      <tr>
+                        <td style="padding:8px 0;font-size:13px;color:#6e736b;">Submitted</td>
+                        <td style="padding:8px 0;font-size:13px;color:#171a16;"><%= submittedAt %></td>
+                      </tr>
+                    </table>
+                    <p style="margin:16px 0 6px;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e736b;">
+                      Your message
+                    </p>
+                    <div style="padding:14px 16px;background-color:#ffffff;border:1px solid #e6e4db;border-radius:8px;font-size:13px;line-height:1.6;color:#171a16;white-space:pre-wrap;word-break:break-word;"><%= message %></div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#f7f6f1;padding:20px 32px;border-top:1px solid #e6e4db;">
+              <p style="margin:0 0 6px;font-size:13px;font-weight:700;color:#171a16;">
+                <%= brandName %>
+              </p>
+              <p style="margin:0;font-size:12px;line-height:1.6;color:#6e736b;">
+                <% if (agencyEmail) { %>Email: <a href="mailto:<%= agencyEmail %>" style="color:#171a16;text-decoration:underline;"><%= agencyEmail %></a><br /><% } %>
+                <% if (agencyPhone) { %>Phone: <%= agencyPhone %><br /><% } %>
+                <% if (agencyLocation) { %>Studio: <%= agencyLocation %><br /><% } %>
+                Website: <a href="<%= siteUrl %>" style="color:#171a16;text-decoration:underline;"><%= siteUrl %></a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

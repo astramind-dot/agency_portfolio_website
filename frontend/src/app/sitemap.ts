@@ -14,17 +14,14 @@ const staticRoutes = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [services, projects] = await Promise.all([getServices(), getProjects()]);
+  const services = await getServices();
   const routes = [
     ...staticRoutes.map((path) => ({ path, priority: path === "" ? 1 : 0.7 })),
     ...getPublished(services).map((service) => ({
       path: `/services/${service.slug}`,
       priority: 0.6,
     })),
-    ...getPublished(projects).map((project) => ({
-      path: `/portfolio/${project.slug}`,
-      priority: 0.6,
-    })),
+    // Projects no longer have detail pages - they link to external websites
   ];
   return routes.map(({ path, priority }) => ({
     url: new URL(path, siteConfig.url).toString(),

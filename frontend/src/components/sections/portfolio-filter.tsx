@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
@@ -50,35 +49,48 @@ export function PortfolioFilter({ projects }: { projects: Project[] }) {
         </div>
       ) : visibleProjects.length ? (
         <div className="portfolio-grid">
-          {visibleProjects.map((project) => (
-            <Reveal key={project.id}>
-              <article className="project-card">
-                <Link
-                  href={`/portfolio/${project.slug}`}
-                  className="project-card-art-link"
-                  aria-label={`View ${project.title} case study`}
-                >
-                  <ProjectArt project={project} />
-                  <span className="project-open-icon">
-                    <ArrowUpRight size={20} />
-                  </span>
-                </Link>
-                <div className="project-card-meta">
-                  <span>{project.category}</span>
-                  {project.isConcept && <span className="demo-label">Concept preview</span>}
-                </div>
-                <div className="project-card-title-row">
-                  <h2>
-                    <Link href={`/portfolio/${project.slug}`}>{project.title}</Link>
-                  </h2>
-                  <span className="project-arrow" aria-hidden="true">
-                    <ArrowUpRight size={18} />
-                  </span>
-                </div>
-                <p>{project.summary}</p>
-              </article>
-            </Reveal>
-          ))}
+          {visibleProjects.map((project) => {
+            const projectLink = project.websiteUrl || "#";
+            const isExternalLink = project.websiteUrl && project.websiteUrl.startsWith("http");
+
+            return (
+              <Reveal key={project.id}>
+                <article className="project-card">
+                  <a
+                    href={projectLink}
+                    className="project-card-art-link"
+                    aria-label={`Visit ${project.title} website`}
+                    target={isExternalLink ? "_blank" : undefined}
+                    rel={isExternalLink ? "noopener noreferrer" : undefined}
+                  >
+                    <ProjectArt project={project} />
+                    <span className="project-open-icon">
+                      <ArrowUpRight size={20} />
+                    </span>
+                  </a>
+                  <div className="project-card-meta">
+                    <span>{project.category}</span>
+                    {project.isConcept && <span className="demo-label">Concept preview</span>}
+                  </div>
+                  <div className="project-card-title-row">
+                    <h2>
+                      <a
+                        href={projectLink}
+                        target={isExternalLink ? "_blank" : undefined}
+                        rel={isExternalLink ? "noopener noreferrer" : undefined}
+                      >
+                        {project.title}
+                      </a>
+                    </h2>
+                    <span className="project-arrow" aria-hidden="true">
+                      <ArrowUpRight size={18} />
+                    </span>
+                  </div>
+                  <p>{project.summary}</p>
+                </article>
+              </Reveal>
+            );
+          })}
         </div>
       ) : (
         <p className="empty-state">No projects in this category yet. Try another filter.</p>

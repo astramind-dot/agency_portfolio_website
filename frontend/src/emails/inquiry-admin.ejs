@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Project Inquiry — <%= brandName %></title>
+</head>
+<body style="margin:0;padding:0;background-color:#f2f1eb;color:#171a16;font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f2f1eb;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;background-color:#ffffff;border:1px solid #dcdad0;border-radius:16px;overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#151815;padding:28px 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td>
+                    <span style="display:inline-block;padding:5px 11px;border-radius:999px;background-color:#d1ff75;color:#151815;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;">
+                      <%= brandName %> · New Inquiry
+                    </span>
+                  </td>
+                  <td align="right" style="color:#a3a8a0;font-size:12px;">
+                    Ref: <span style="color:#ffffff;font-family:Consolas,monospace;"><%= inquiryId %></span>
+                  </td>
+                </tr>
+              </table>
+              <h1 style="margin:18px 0 6px;color:#ffffff;font-size:24px;line-height:1.25;font-weight:700;">
+                Project inquiry from <%= name %>
+              </h1>
+              <p style="margin:0;color:#b8bdb5;font-size:14px;line-height:1.5;">
+                Received on <%= submittedAt %> via <%= source %>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Quick Actions -->
+          <tr>
+            <td style="padding:24px 32px 8px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f7f6f1;border:1px solid #e6e4db;border-radius:12px;">
+                <tr>
+                  <td style="padding:18px 20px;">
+                    <p style="margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#6e736b;">
+                      Sender
+                    </p>
+                    <p style="margin:0 0 2px;font-size:16px;font-weight:700;color:#171a16;">
+                      <%= name %>
+                    </p>
+                    <p style="margin:0;font-size:14px;">
+                      <a href="mailto:<%= email %>" style="color:#171a16;text-decoration:underline;"><%= email %></a>
+                    </p>
+                  </td>
+                  <td align="right" valign="middle" style="padding:18px 20px;">
+                    <a
+                      href="mailto:<%= encodeURIComponent(email) %>?subject=<%= encodeURIComponent('Re: Your project inquiry with ' + brandName) %>"
+                      style="display:inline-block;padding:11px 18px;background-color:#151815;color:#d1ff75;font-size:13px;font-weight:700;text-decoration:none;border-radius:999px;"
+                    >
+                      Reply to <%= name %>
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Project Metadata -->
+          <tr>
+            <td style="padding:16px 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+                <tr>
+                  <td style="padding:12px 0;border-bottom:1px solid #eceae2;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e736b;width:36%;">
+                    Service Needed
+                  </td>
+                  <td style="padding:12px 0;border-bottom:1px solid #eceae2;font-size:14px;color:#171a16;font-weight:600;">
+                    <%= service %>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 0;border-bottom:1px solid #eceae2;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e736b;">
+                    Approximate Budget
+                  </td>
+                  <td style="padding:12px 0;border-bottom:1px solid #eceae2;font-size:14px;color:#171a16;font-weight:600;">
+                    <%= budget %>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 0;border-bottom:1px solid #eceae2;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e736b;">
+                    Timeline
+                  </td>
+                  <td style="padding:12px 0;border-bottom:1px solid #eceae2;font-size:14px;color:#171a16;font-weight:600;">
+                    <%= timeline %>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 0;border-bottom:1px solid #eceae2;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#6e736b;">
+                    Privacy Consent
+                  </td>
+                  <td style="padding:12px 0;border-bottom:1px solid #eceae2;font-size:14px;color:#171a16;">
+                    Accepted
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Message Body -->
+          <tr>
+            <td style="padding:8px 32px 28px;">
+              <p style="margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#6e736b;">
+                Project Brief / Message
+              </p>
+              <div style="padding:18px 20px;background-color:#faf9f5;border:1px solid #e6e4db;border-left:4px solid #151815;border-radius:8px;font-size:14px;line-height:1.65;color:#171a16;white-space:pre-wrap;word-break:break-word;"><%= message %></div>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#f7f6f1;padding:18px 32px;border-top:1px solid #e6e4db;">
+              <p style="margin:0;font-size:12px;line-height:1.5;color:#6e736b;">
+                Sent automatically from the contact form on
+                <a href="<%= siteUrl %>" style="color:#171a16;text-decoration:underline;"><%= siteUrl %></a>.
+                Hit Reply in your email client to respond directly to <strong><%= email %></strong>.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

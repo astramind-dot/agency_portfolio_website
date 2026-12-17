@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { VideoCard } from "@/components/sections/video-card";
 import { getPublished, getVideos } from "@/lib/content";
 import { siteConfig } from "@/config/site";
+import { normalizeYouTubeVideoId } from "@/lib/youtube";
 
 export const metadata: Metadata = {
   title: "Watch",
@@ -14,15 +15,18 @@ export default async function VideosPage() {
     "@context": "https://schema.org",
     "@graph": videos
       .filter((video) => !video.isSample)
-      .map((video) => ({
-        "@type": "VideoObject",
-        name: video.title,
-        description: video.description,
-        thumbnailUrl: `https://i.ytimg.com/vi/${encodeURIComponent(video.youtubeVideoId)}/hqdefault.jpg`,
-        embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeVideoId)}`,
-        uploadDate: video.publishedAt,
-        url: new URL("/videos", siteConfig.url).toString(),
-      })),
+      .map((video) => {
+        const videoId = normalizeYouTubeVideoId(video.youtubeVideoId);
+        return {
+          "@type": "VideoObject",
+          name: video.title,
+          description: video.description,
+          thumbnailUrl: `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`,
+          embedUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`,
+          uploadDate: video.publishedAt,
+          url: new URL("/videos", siteConfig.url).toString(),
+        };
+      }),
   };
   return (
     <main className="page-main">

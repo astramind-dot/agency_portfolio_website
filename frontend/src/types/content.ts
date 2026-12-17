@@ -18,19 +18,14 @@ export type Service = {
 export type Project = {
   id: string;
   title: string;
-  slug: string;
   category: string;
   summary: string;
-  industry: string;
-  challenge: string;
-  solution: string;
-  outcome: string;
-  services: string[];
-  tags: string[];
   coverStyle: string;
   sortOrder: number;
   status: PublishStatus;
   isConcept?: boolean;
+  websiteUrl?: string;
+  imageUrl?: string; // Optional project image/thumbnail
 };
 
 export type Video = {
