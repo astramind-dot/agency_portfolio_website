@@ -1,33 +1,36 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 import { QueryProvider } from "@/providers/query-provider";
 import { Toaster } from "sonner";
 import { siteConfig } from "@/config/site";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
+import { SiteChrome } from "@/components/layout/site-chrome";
 import { RouteTransitionLoader } from "@/components/motion/route-transition-loader";
 import { getSiteSettings } from "@/lib/content";
-import { ChatWidget } from "@/components/layout/chat-widget";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Astramind — Digital, with direction",
-    template: "%s — Astramind",
+    default: "MachinaFusion — Intelligence that feels",
+    template: "%s — MachinaFusion",
   },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
+  description:
+    "Bridging the gap between humanity and robotics for a safer, more connected future.",
+  applicationName: "MachinaFusion",
   openGraph: {
     type: "website",
-    siteName: siteConfig.name,
-    title: "Astramind — Digital, with direction",
-    description: siteConfig.description,
-    locale: "en_GB",
+    siteName: "MachinaFusion",
+    title: "MachinaFusion — Intelligence that feels",
+    description:
+      "Bridging the gap between humanity and robotics for a safer, more connected future.",
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Astramind — Digital, with direction",
-    description: siteConfig.description,
+    title: "MachinaFusion — Intelligence that feels",
+    description:
+      "Bridging the gap between humanity and robotics for a safer, more connected future.",
   },
 };
 
@@ -52,10 +55,7 @@ export default async function RootLayout({
     <html lang="en">
       <body>
         <QueryProvider>
-          <Header settings={settings} />
-          {children}
-          <Footer settings={settings} />
-          <ChatWidget />
+          <SiteChrome settings={settings}>{children}</SiteChrome>
           <Toaster richColors position="top-right" />
           <RouteTransitionLoader />
           <script
