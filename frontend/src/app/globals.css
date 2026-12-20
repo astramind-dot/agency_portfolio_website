@@ -11,49 +11,59 @@
   --lime: #d1ff75;
   --coral: #fa7259;
   --container: 1320px;
+
+  /* MachinaFusion Editorial Tokens */
+  --mf-canvas: #f7f7f8;
+  --mf-surface: #ffffff;
+  --mf-ink: #0b0c0e;
+  --mf-slate: #6b7280;
+  --mf-border: rgba(11, 12, 14, 0.08);
+  --mf-glass: rgba(255, 255, 255, 0.76);
 }
 
 @theme inline {
   --color-background: var(--paper);
   --color-foreground: var(--ink);
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, monospace;
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "SFMono-Regular", Consolas, monospace;
 }
 
-* {
-  box-sizing: border-box;
-}
-html {
-  scroll-behavior: smooth;
-  background: var(--paper);
-}
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
-a {
-  color: inherit;
-  text-decoration: none;
-}
-button {
-  color: inherit;
-}
-::selection {
-  color: var(--ink);
-  background: var(--lime);
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+    background: var(--paper);
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Arial, Helvetica, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  button {
+    color: inherit;
+  }
+  ::selection {
+    color: var(--ink);
+    background: var(--lime);
+  }
 }
 
 .container-shell {
@@ -3097,4 +3107,119 @@ summary:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* =========================================================
+   MachinaFusion Landing — Lenis & Editorial Overrides
+   ========================================================= */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.mf-page {
+  background-color: var(--mf-canvas);
+  color: var(--mf-ink);
+  font-family: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mf-page ::selection {
+  background: #0b0c0e;
+  color: #ffffff;
+}
+
+@layer components {
+  .mf-font-mono {
+    font-family: "JetBrains Mono Variable", "SFMono-Regular", Consolas, monospace;
+  }
+
+  .mf-glass-pill {
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(11, 12, 14, 0.08);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.85) inset,
+      0 10px 30px -10px rgba(11, 12, 14, 0.08);
+  }
+
+  .mf-hairline-grid {
+    background-image:
+      linear-gradient(to right, rgba(11, 12, 14, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 12, 14, 0.035) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  .mf-dot-matrix {
+    background-image: radial-gradient(rgba(11, 12, 14, 0.11) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  .mf-gpu {
+    will-change: transform, opacity;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mf-page button:focus-visible,
+.mf-page a:focus-visible {
+  outline: 2px solid #0ea5e9;
+  outline-offset: 2px;
+}
+
+@keyframes mf-card-scan {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  }
+  100% {
+    transform: translate3d(240%, 0, 0) skewX(-18deg);
+  }
+}
+
+@keyframes mf-bar-pulse {
+  0%,
+  100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes mf-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.mf-scan-beam {
+  animation: mf-card-scan 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.mf-bar-animate {
+  transform-origin: bottom;
+  animation: mf-bar-pulse 2.2s ease-in-out infinite;
+}
+
+.mf-float-chip {
+  animation: mf-float-slow 3.6s ease-in-out infinite;
 }
