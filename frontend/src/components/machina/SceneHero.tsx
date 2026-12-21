@@ -50,7 +50,7 @@ export function SceneHero({
     let isVisible = true;
     let time = 0;
 
-    // Deterministic seeded 3D nodes distributed diagonally along the fingertip bridge
+    // Use deterministic trig-based pseudo-random seeds instead of Math.random() so constellation node layout stays consistent across renders.
     const nodeCount = 34;
     const nodes: Node3D[] = Array.from({ length: nodeCount }, (_, i) => {
       const s1 = Math.sin(i * 12.9898) * 43758.5453;
@@ -75,6 +75,7 @@ export function SceneHero({
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
+      // Cap devicePixelRatio at 2 to preserve retina crispness without overdrawing high-DPI mobile GPUs.
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
