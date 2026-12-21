@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     const db = await getDatabase();
     const adminsCollection = db.collection("admins");
 
-    // Find admin by email
+    // Normalize email to lowercase before lookup to match the canonical casing stored during /api/init seeding.
     const admin = await adminsCollection.findOne({ email: email.toLowerCase().trim() });
 
     if (!admin) {
