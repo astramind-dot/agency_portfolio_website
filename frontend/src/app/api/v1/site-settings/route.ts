@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const db = await getDatabase();
     const settingsCollection = db.collection("site_settings");
 
-    // Fetch both agency links and customization settings
+    // Merge customization and agency_links documents, falling back to static siteConfig defaults if MongoDB is unreachable.
     const [agencyLinks, customization] = await Promise.all([
       settingsCollection.findOne({ _id: "agency_links" } as any),
       settingsCollection.findOne({ _id: "customization" } as any),
