@@ -19,6 +19,7 @@ function ensureCloudinaryConfigured() {
   });
 }
 
+// Lazy-initialize Cloudinary credentials per upload call so missing env vars fail only on upload routes, not at build/startup.
 export function uploadBufferToCloudinary(
   buffer: Buffer,
   options: { folder?: string } = {},
