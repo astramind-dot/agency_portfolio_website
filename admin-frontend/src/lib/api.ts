@@ -8,6 +8,7 @@ import type {
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
 
+// Normalize non-2xx HTTP responses into { success: false, message } so UI callers can handle API errors uniformly without try/catch boilerplate.
 async function request<T>(
   path: string,
   options?: RequestInit,
