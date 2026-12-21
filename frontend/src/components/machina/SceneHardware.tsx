@@ -15,6 +15,7 @@ interface CapabilityModule {
   stackOffset: number;
 }
 
+// fanX/fanY/fanRotate define expanded desktop card spread, while stackOffset controls collapsed deck layering on scroll/mobile.
 const CAPABILITY_MODULES: CapabilityModule[] = [
   {
     id: "web-design",
