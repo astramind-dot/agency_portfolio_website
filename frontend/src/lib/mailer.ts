@@ -94,6 +94,7 @@ export function getMailerConfig(fallbackReceiverEmail?: string): MailerConfig {
   };
 }
 
+// Cache the Nodemailer transporter globally keyed by config hash to reuse SMTP connections while invalidating if env settings change.
 function getTransporter(config: MailerConfig): Transporter {
   const key = JSON.stringify({
     host: config.host,
