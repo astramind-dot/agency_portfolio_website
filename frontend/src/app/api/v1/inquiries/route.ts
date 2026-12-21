@@ -32,6 +32,7 @@ const inquirySchema = z.object({
   website: z.string().max(200).optional(),
 });
 
+// Sliding-window in-memory IP rate limiter (5 requests per 10 minutes); note this resets across serverless cold starts.
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
 const rateLimitStore = new Map<string, number[]>();
