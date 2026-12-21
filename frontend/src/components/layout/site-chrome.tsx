@@ -14,6 +14,7 @@ export function SiteChrome({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  // Bypass the legacy Header, Footer, and ChatWidget on '/' because MachinaLanding renders its own bespoke shell.
   const isMachinaHome = pathname === "/";
 
   if (isMachinaHome) {
