@@ -58,6 +58,7 @@ export default async function RootLayout({
           <SiteChrome settings={settings}>{children}</SiteChrome>
           <Toaster richColors position="top-right" />
           <RouteTransitionLoader />
+          {/* Escape '<' to '\u003c' to prevent </script> injection inside inline JSON-LD metadata. */}
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{
