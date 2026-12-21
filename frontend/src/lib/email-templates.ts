@@ -25,6 +25,7 @@ export interface InquiryConfirmationTemplateData extends InquiryEmailTemplateDat
 
 const templateCache = new Map<string, ejs.TemplateFunction>();
 
+// Probe both workspace root and 'frontend/' subfolder so EJS templates resolve regardless of where Next.js sets process.cwd().
 function resolveTemplatePath(templateFileName: string): string {
   const candidates = [
     path.join(process.cwd(), "src", "emails", templateFileName),
