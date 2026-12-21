@@ -109,7 +109,7 @@ export function SceneViewport() {
         ctx.stroke();
       }
 
-      // Receding perspective frames
+      // Apply a non-linear power curve (progress^2.35) to simulate accelerating perspective depth as tunnel rings approach the viewer.
       const ringCount = 14;
       for (let i = 0; i < ringCount; i++) {
         const progress = ((i / ringCount) + t * 0.16) % 1;
