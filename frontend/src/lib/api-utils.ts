@@ -11,6 +11,7 @@ export function corsHeaders(origin?: string | null) {
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
   };
 
+  // Grant credentialed CORS strictly to the configured admin dashboard origin; omit Access-Control-Allow-Origin otherwise.
   if (origin === allowedOrigin) {
     headers["Access-Control-Allow-Origin"] = allowedOrigin;
     headers["Access-Control-Allow-Credentials"] = "true";
