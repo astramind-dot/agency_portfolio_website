@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { getDatabase } from "@/lib/mongodb";
 
+// One-time bootstrap endpoint to seed the initial admin account from ADMIN_EMAIL and ADMIN_PASSWORD env variables.
 export async function POST(request: NextRequest) {
   try {
     const adminEmail = process.env.ADMIN_EMAIL;
