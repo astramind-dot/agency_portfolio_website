@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
-import { getProjects, getPublished, getServices } from "@/lib/content";
+import { getPublished, getServices } from "@/lib/content";
 
 const staticRoutes = [
   "",
@@ -8,7 +8,6 @@ const staticRoutes = [
   "/portfolio",
   "/about",
   "/contact",
-  "/videos",
   "/privacy",
   "/terms",
 ];

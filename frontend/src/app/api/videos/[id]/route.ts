@@ -1,8 +1,9 @@
 import { NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { getDatabase } from "@/lib/mongodb";
-import { corsHeaders, handleOptions, jsonResponse } from "@/lib/api-utils";
+import { handleOptions, jsonResponse } from "@/lib/api-utils";
 import { extractYouTubeVideoId, normalizeYouTubeVideoId } from "@/lib/youtube";
+import { requireAdmin } from "@/lib/admin-session";
 import type { Video } from "@/types/content";
 
 export async function OPTIONS(request: NextRequest) {
@@ -13,11 +14,10 @@ export async function OPTIONS(request: NextRequest) {
  * GET /api/videos/[id]
  * Fetch a single video by ID
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
 
   try {
@@ -27,15 +27,12 @@ export async function GET(
     const video = await videosCollection.findOne({ id });
 
     if (!video) {
-      return jsonResponse(
-        { success: false, message: "Video not found" },
-        404,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Video not found" }, 404, origin);
     }
 
     // Remove MongoDB _id from response and normalize youtubeVideoId
-    const { _id, ...cleanVideo } = video as any;
+    const { _id, ...cleanVideo } = video;
+    void _id;
     cleanVideo.youtubeVideoId = normalizeYouTubeVideoId(cleanVideo.youtubeVideoId || "");
 
     return jsonResponse(
@@ -44,15 +41,11 @@ export async function GET(
         data: cleanVideo,
       },
       200,
-      origin
+      origin,
     );
   } catch (error) {
     console.error("Error fetching video:", error);
-    return jsonResponse(
-      { success: false, message: "Internal server error" },
-      500,
-      origin
-    );
+    return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);
   }
 }
 
@@ -60,11 +53,10 @@ export async function GET(
  * PUT /api/videos/[id]
  * Replace entire video
  */
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
 
   try {
@@ -77,7 +69,7 @@ export async function PUT(
         return jsonResponse(
           { success: false, message: `${field} is required and must be a string` },
           400,
-          origin
+          origin,
         );
       }
     }
@@ -87,18 +79,14 @@ export async function PUT(
       return jsonResponse(
         { success: false, message: "Invalid YouTube URL or video ID" },
         400,
-        origin
+        origin,
       );
     }
 
     // Validate status
     const validStatuses = ["DRAFT", "PUBLISHED", "ARCHIVED"];
     if (body.status && !validStatuses.includes(body.status)) {
-      return jsonResponse(
-        { success: false, message: "Invalid status value" },
-        400,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Invalid status value" }, 400, origin);
     }
 
     const db = await getDatabase();
@@ -107,11 +95,7 @@ export async function PUT(
     // Check if video exists
     const existing = await videosCollection.findOne({ id });
     if (!existing) {
-      return jsonResponse(
-        { success: false, message: "Video not found" },
-        404,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Video not found" }, 404, origin);
     }
 
     const updatedVideo: Video = {
@@ -128,10 +112,7 @@ export async function PUT(
       isSample: body.isSample || false,
     };
 
-    await videosCollection.updateOne(
-      { id },
-      { $set: updatedVideo }
-    );
+    await videosCollection.updateOne({ id }, { $set: updatedVideo });
     revalidateTag("public-content:videos", { expire: 0 });
 
     return jsonResponse(
@@ -141,15 +122,11 @@ export async function PUT(
         data: updatedVideo,
       },
       200,
-      origin
+      origin,
     );
   } catch (error) {
     console.error("Error updating video:", error);
-    return jsonResponse(
-      { success: false, message: "Internal server error" },
-      500,
-      origin
-    );
+    return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);
   }
 }
 
@@ -157,11 +134,10 @@ export async function PUT(
  * PATCH /api/videos/[id]
  * Partially update video
  */
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
 
   try {
@@ -189,21 +165,13 @@ export async function PATCH(
     }
 
     if (Object.keys(updates).length === 0) {
-      return jsonResponse(
-        { success: false, message: "No valid fields to update" },
-        400,
-        origin
-      );
+      return jsonResponse({ success: false, message: "No valid fields to update" }, 400, origin);
     }
 
     // Validate status if provided
     const validStatuses = ["DRAFT", "PUBLISHED", "ARCHIVED"];
     if (updates.status && !validStatuses.includes(updates.status as string)) {
-      return jsonResponse(
-        { success: false, message: "Invalid status value" },
-        400,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Invalid status value" }, 400, origin);
     }
 
     if (updates.youtubeVideoId !== undefined) {
@@ -211,7 +179,7 @@ export async function PATCH(
         return jsonResponse(
           { success: false, message: "youtubeVideoId must be a string" },
           400,
-          origin
+          origin,
         );
       }
       const extractedVideoId = extractYouTubeVideoId(updates.youtubeVideoId);
@@ -219,7 +187,7 @@ export async function PATCH(
         return jsonResponse(
           { success: false, message: "Invalid YouTube URL or video ID" },
           400,
-          origin
+          origin,
         );
       }
       updates.youtubeVideoId = extractedVideoId;
@@ -231,11 +199,7 @@ export async function PATCH(
     // Check if video exists
     const existing = await videosCollection.findOne({ id });
     if (!existing) {
-      return jsonResponse(
-        { success: false, message: "Video not found" },
-        404,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Video not found" }, 404, origin);
     }
 
     await videosCollection.updateOne({ id }, { $set: updates });
@@ -243,7 +207,11 @@ export async function PATCH(
 
     // Fetch updated video
     const updated = await videosCollection.findOne({ id });
-    const { _id, ...cleanVideo } = updated as any;
+    if (!updated) {
+      return jsonResponse({ success: false, message: "Video not found" }, 404, origin);
+    }
+    const { _id, ...cleanVideo } = updated;
+    void _id;
     cleanVideo.youtubeVideoId = normalizeYouTubeVideoId(cleanVideo.youtubeVideoId || "");
 
     return jsonResponse(
@@ -253,15 +221,11 @@ export async function PATCH(
         data: cleanVideo,
       },
       200,
-      origin
+      origin,
     );
   } catch (error) {
     console.error("Error updating video:", error);
-    return jsonResponse(
-      { success: false, message: "Internal server error" },
-      500,
-      origin
-    );
+    return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);
   }
 }
 
@@ -271,9 +235,11 @@ export async function PATCH(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
 
   try {
@@ -283,11 +249,7 @@ export async function DELETE(
     const result = await videosCollection.deleteOne({ id });
 
     if (result.deletedCount === 0) {
-      return jsonResponse(
-        { success: false, message: "Video not found" },
-        404,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Video not found" }, 404, origin);
     }
 
     revalidateTag("public-content:videos", { expire: 0 });
@@ -298,14 +260,10 @@ export async function DELETE(
         message: "Video deleted successfully",
       },
       200,
-      origin
+      origin,
     );
   } catch (error) {
     console.error("Error deleting video:", error);
-    return jsonResponse(
-      { success: false, message: "Internal server error" },
-      500,
-      origin
-    );
+    return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);
   }
 }

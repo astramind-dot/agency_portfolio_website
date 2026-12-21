@@ -37,7 +37,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 <Link href="/about">The studio</Link>
               </li>
               <li>
-                <Link href="/videos">Watch</Link>
+                <Link href="/#videos">Watch</Link>
               </li>
             </ul>
           </div>

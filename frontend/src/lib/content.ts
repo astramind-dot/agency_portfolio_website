@@ -46,10 +46,10 @@ async function getCachedCollection<T>(name: CollectionName, apiBase: string): Pr
         : payload && typeof payload === "object" && "data" in payload
           ? (payload as { data: unknown }).data
           : null;
-      if (Array.isArray(candidate)) return candidate as T[];
+      if (Array.isArray(candidate) && candidate.length > 0) return candidate as T[];
       if (candidate && typeof candidate === "object" && "items" in candidate) {
         const items = (candidate as { items: unknown }).items;
-        if (Array.isArray(items)) return items as T[];
+        if (Array.isArray(items) && items.length > 0) return items as T[];
       }
     }
   } catch (error) {
@@ -60,7 +60,12 @@ async function getCachedCollection<T>(name: CollectionName, apiBase: string): Pr
   return fallback[name] as T[];
 }
 
-const apiBase = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "";
+const apiBase =
+  process.env.NODE_ENV === "development"
+    ? ""
+    : (process.env.CONTENT_API_URL?.replace(/\/$/, "") ??
+      process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
+      "");
 
 export const getServices = () => getCachedCollection<Service>("services", apiBase);
 export const getProjects = () => getCachedCollection<Project>("projects", apiBase);

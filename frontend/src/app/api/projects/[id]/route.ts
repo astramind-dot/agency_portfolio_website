@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getDatabase } from "@/lib/mongodb";
-import { corsHeaders, handleOptions, jsonResponse } from "@/lib/api-utils";
+import { handleOptions, jsonResponse } from "@/lib/api-utils";
+import { requireAdmin } from "@/lib/admin-session";
 import type { Project } from "@/types/content";
 
 export async function OPTIONS(request: NextRequest) {
@@ -11,11 +13,10 @@ export async function OPTIONS(request: NextRequest) {
  * GET /api/projects/[id]
  * Fetch a single project by ID
  */
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
 
   try {
@@ -25,15 +26,12 @@ export async function GET(
     const project = await projectsCollection.findOne({ id });
 
     if (!project) {
-      return jsonResponse(
-        { success: false, message: "Project not found" },
-        404,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Project not found" }, 404, origin);
     }
 
     // Remove MongoDB _id from response
-    const { _id, ...cleanProject } = project as any;
+    const { _id, ...cleanProject } = project;
+    void _id;
 
     return jsonResponse(
       {
@@ -41,15 +39,11 @@ export async function GET(
         data: cleanProject,
       },
       200,
-      origin
+      origin,
     );
   } catch (error) {
     console.error("Error fetching project:", error);
-    return jsonResponse(
-      { success: false, message: "Internal server error" },
-      500,
-      origin
-    );
+    return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);
   }
 }
 
@@ -57,11 +51,10 @@ export async function GET(
  * PATCH /api/projects/[id]
  * Partially update project
  */
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
 
   try {
@@ -88,21 +81,13 @@ export async function PATCH(
     }
 
     if (Object.keys(updates).length === 0) {
-      return jsonResponse(
-        { success: false, message: "No valid fields to update" },
-        400,
-        origin
-      );
+      return jsonResponse({ success: false, message: "No valid fields to update" }, 400, origin);
     }
 
     // Validate status if provided
     const validStatuses = ["DRAFT", "PUBLISHED", "ARCHIVED"];
     if (updates.status && !validStatuses.includes(updates.status as string)) {
-      return jsonResponse(
-        { success: false, message: "Invalid status value" },
-        400,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Invalid status value" }, 400, origin);
     }
 
     const db = await getDatabase();
@@ -111,18 +96,19 @@ export async function PATCH(
     // Check if project exists
     const existing = await projectsCollection.findOne({ id });
     if (!existing) {
-      return jsonResponse(
-        { success: false, message: "Project not found" },
-        404,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Project not found" }, 404, origin);
     }
 
     await projectsCollection.updateOne({ id }, { $set: updates });
+    revalidateTag("public-content:projects", { expire: 0 });
 
     // Fetch updated project
     const updated = await projectsCollection.findOne({ id });
-    const { _id, ...cleanProject } = updated as any;
+    if (!updated) {
+      return jsonResponse({ success: false, message: "Project not found" }, 404, origin);
+    }
+    const { _id, ...cleanProject } = updated;
+    void _id;
 
     return jsonResponse(
       {
@@ -131,15 +117,11 @@ export async function PATCH(
         data: cleanProject,
       },
       200,
-      origin
+      origin,
     );
   } catch (error) {
     console.error("Error updating project:", error);
-    return jsonResponse(
-      { success: false, message: "Internal server error" },
-      500,
-      origin
-    );
+    return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);
   }
 }
 
@@ -149,9 +131,11 @@ export async function PATCH(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
   const { id } = await params;
 
   try {
@@ -159,13 +143,10 @@ export async function DELETE(
     const projectsCollection = db.collection<Project>("projects");
 
     const result = await projectsCollection.deleteOne({ id });
+    revalidateTag("public-content:projects", { expire: 0 });
 
     if (result.deletedCount === 0) {
-      return jsonResponse(
-        { success: false, message: "Project not found" },
-        404,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Project not found" }, 404, origin);
     }
 
     return jsonResponse(
@@ -174,14 +155,10 @@ export async function DELETE(
         message: "Project deleted successfully",
       },
       200,
-      origin
+      origin,
     );
   } catch (error) {
     console.error("Error deleting project:", error);
-    return jsonResponse(
-      { success: false, message: "Internal server error" },
-      500,
-      origin
-    );
+    return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);
   }
 }

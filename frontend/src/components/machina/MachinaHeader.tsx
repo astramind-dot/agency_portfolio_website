@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUpRight, Command, Search, X } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, Command, Moon, Search, Sun, X } from "lucide-react";
+import type { SiteSettings } from "@/types/content";
+import { useThemeMode } from "@/providers/theme-provider";
 import { MachinaMark } from "./MachinaMark";
 
-export type NavTabId = "vision" | "tech" | "projects" | "adapted" | "contact";
+export type NavTabId = "vision" | "tech" | "projects" | "videos" | "adapted" | "contact";
 
 interface NavTab {
   id: NavTabId;
@@ -16,6 +19,7 @@ const NAV_TABS: NavTab[] = [
   { id: "vision", label: "Vision", target: "#vision" },
   { id: "tech", label: "Cutting-edge tech", target: "#tech" },
   { id: "projects", label: "Projects", target: "#projects" },
+  { id: "videos", label: "Videos", target: "#videos" },
   { id: "adapted", label: "Adapted to", target: "#adapted" },
   { id: "contact", label: "Contact", target: "#contact" },
 ];
@@ -24,19 +28,23 @@ const QUICK_JUMP_ITEMS = [
   { label: "Vision — Intelligence that feels", section: "#vision", tag: "Scene 01" },
   { label: "Cutting-Edge Tech — Websites, Apps & SEO", section: "#tech", tag: "Scene 02" },
   { label: "Selected Projects — Education, Fintech & SaaS", section: "#projects", tag: "Scene 03" },
-  { label: "Measured Agency Impact (98% / 120+ / 99+)", section: "#metrics", tag: "Scene 04" },
-  { label: "Building tomorrow, today — Core Disciplines", section: "#adapted", tag: "Scene 05" },
-  { label: "Agency Solutions — Websites, Apps & SEO", section: "#solutions", tag: "Scene 06" },
-  { label: "Contact Us — Start Your Project", section: "#contact", tag: "Scene 07" },
+  { label: "Studio videos — Ideas in motion", section: "#videos", tag: "Scene 04" },
+  { label: "Measured Agency Impact (98% / 120+ / 99+)", section: "#metrics", tag: "Scene 05" },
+  { label: "Building tomorrow, today — Core Disciplines", section: "#adapted", tag: "Scene 06" },
+  { label: "Agency Solutions — Websites, Apps & SEO", section: "#solutions", tag: "Scene 07" },
+  { label: "Contact Us — Start Your Project", section: "#contact", tag: "Scene 08" },
 ];
 
 export function MachinaHeader({
+  settings,
   activeTab,
   onNavigate,
 }: {
+  settings: SiteSettings;
   activeTab: NavTabId;
   onNavigate: (target: string, tabId?: NavTabId) => void;
 }) {
+  const { theme, toggleTheme } = useThemeMode();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [pillStyle, setPillStyle] = useState<{ x: number; width: number; ready: boolean }>({
@@ -50,6 +58,7 @@ export function MachinaHeader({
     vision: null,
     tech: null,
     projects: null,
+    videos: null,
     adapted: null,
     contact: null,
   });
@@ -110,11 +119,22 @@ export function MachinaHeader({
             type="button"
             onClick={() => onNavigate("#vision", "vision")}
             className="mf-glass-pill pointer-events-auto flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-4 text-left transition-transform duration-200 hover:scale-[1.015] active:scale-[0.985]"
-            aria-label="MachinaFusion home"
+            aria-label={`${settings.brandName} home`}
           >
-            <MachinaMark className="h-7 w-7 shrink-0" />
+            {settings.logoUrl ? (
+              <Image
+                src={settings.logoUrl}
+                alt={settings.logoAlt}
+                width={28}
+                height={28}
+                unoptimized
+                className="h-7 w-7 shrink-0 rounded-full object-contain"
+              />
+            ) : (
+              <MachinaMark className="h-7 w-7 shrink-0" />
+            )}
             <span className="text-[14px] font-semibold tracking-[-0.03em] text-[#0B0C0E]">
-              MachinaFusion
+              {settings.brandName}
             </span>
           </button>
 
@@ -158,6 +178,15 @@ export function MachinaHeader({
 
           {/* Right: Search Icon Button + Pill CTA */}
           <div className="pointer-events-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              className="mf-glass-pill flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[#0B0C0E] transition-all duration-200 hover:scale-105 hover:bg-white active:scale-95"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -207,7 +236,7 @@ export function MachinaHeader({
           className="fixed inset-0 z-[70] flex items-start justify-center bg-[#0B0C0E]/25 px-4 pt-24 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label="Search MachinaFusion scenes and capabilities"
+          aria-label={`Search ${settings.brandName} scenes and capabilities`}
           onClick={() => setSearchOpen(false)}
         >
           <div

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ArrowDown } from "lucide-react";
+import { useThemeMode } from "@/providers/theme-provider";
 
 const HERO_PILLS = [
   { label: "Algorithms", target: "#metrics" },
@@ -22,10 +23,13 @@ interface Node3D {
 }
 
 export function SceneHero({
+  brandName,
   onNavigate,
 }: {
+  brandName: string;
   onNavigate: (target: string) => void;
 }) {
+  const { theme } = useThemeMode();
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerRef = useRef<{ x: number; y: number; tx: number; ty: number }>({
@@ -130,8 +134,13 @@ export function SceneHero({
       const focal = 420;
       const scaleFactor = Math.min(1.25, Math.max(0.7, w / 860));
 
-      const projected: Array<{ x: number; y: number; depth: number; size: number; accent: boolean }> =
-        [];
+      const projected: Array<{
+        x: number;
+        y: number;
+        depth: number;
+        size: number;
+        accent: boolean;
+      }> = [];
 
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
@@ -265,6 +274,7 @@ export function SceneHero({
       />
       <div
         aria-hidden="true"
+        data-hero-glow
         className="pointer-events-none absolute top-[44%] left-1/2 h-[380px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.14)_0%,rgba(226,232,240,0.28)_42%,transparent_72%)] blur-2xl"
       />
 
@@ -293,7 +303,7 @@ export function SceneHero({
               data-hero-line-left
               className="mf-gpu block text-[clamp(3rem,8.8vw,8.25rem)] leading-[0.9] font-semibold tracking-[-0.055em] text-[#0B0C0E]"
             >
-              MachinaFusion
+              {brandName}
             </span>
           </span>
           <span className="mt-1.5 block overflow-hidden pb-1 text-right sm:mt-2">
@@ -339,13 +349,17 @@ export function SceneHero({
         >
           <div data-hero-float-left className="mf-gpu">
             <Image
-              src="/images/hero-human-hand.jpg"
+              src={
+                theme === "dark"
+                  ? "/images/hero-human-hand-dark.png"
+                  : "/images/hero-human-hand.jpg"
+              }
               alt="Sculptural human hand reaching inward"
               width={1344}
               height={756}
               priority
               sizes="(max-width: 768px) 52vw, 47vw"
-              className="pointer-events-none h-auto w-full select-none mix-blend-multiply [mask-image:radial-gradient(ellipse_90%_84%_at_44%_50%,black_58%,transparent_98%)]"
+              className={`pointer-events-none h-auto w-full select-none ${theme === "light" ? "mix-blend-multiply" : ""} [mask-image:radial-gradient(ellipse_90%_84%_at_44%_50%,black_58%,transparent_98%)]`}
             />
           </div>
         </div>
@@ -360,13 +374,17 @@ export function SceneHero({
         >
           <div data-hero-float-right className="mf-gpu">
             <Image
-              src="/images/hero-robot-hand.jpg"
+              src={
+                theme === "dark"
+                  ? "/images/hero-robot-hand-dark.png"
+                  : "/images/hero-robot-hand.jpg"
+              }
               alt="Articulated ceramic and titanium robotic hand reaching inward"
               width={1344}
               height={756}
               priority
               sizes="(max-width: 768px) 52vw, 47vw"
-              className="pointer-events-none h-auto w-full select-none mix-blend-multiply [mask-image:radial-gradient(ellipse_90%_84%_at_56%_50%,black_58%,transparent_98%)]"
+              className={`pointer-events-none h-auto w-full select-none ${theme === "light" ? "mix-blend-multiply" : ""} [mask-image:radial-gradient(ellipse_90%_84%_at_56%_50%,black_58%,transparent_98%)]`}
             />
           </div>
         </div>

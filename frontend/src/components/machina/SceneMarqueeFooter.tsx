@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
+import type { SiteSettings } from "@/types/content";
 import { MachinaMark } from "./MachinaMark";
 
 type FilterCategory = "Websites" | "Apps" | "SEO";
@@ -44,9 +46,11 @@ const SOLUTIONS: SolutionItem[] = [
 const FILTER_PILLS: FilterCategory[] = ["Websites", "Apps", "SEO"];
 
 export function SceneMarqueeFooter({
+  settings,
   onNavigate,
   contactSection,
 }: {
+  settings: SiteSettings;
   onNavigate: (target: string) => void;
   contactSection?: React.ReactNode;
 }) {
@@ -76,7 +80,11 @@ export function SceneMarqueeFooter({
           </div>
 
           {/* Interactive Filter Pills ("Websites", "Apps", "SEO") */}
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter agency solutions">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter agency solutions"
+          >
             {FILTER_PILLS.map((pill) => {
               const selected = activeFilter === pill;
               return (
@@ -157,13 +165,13 @@ export function SceneMarqueeFooter({
             data-marquee-track-a
             className="mf-gpu inline-flex items-baseline gap-10 text-[clamp(3.25rem,8.8vw,8.25rem)] leading-[0.95] font-semibold tracking-[-0.05em] text-[#0B0C0E]"
           >
-            <span>MachinaFusion</span>
+            <span>{settings.brandName}</span>
             <span className="font-normal text-[#6B7280]">Websites · Apps · SEO</span>
             <span>Built to Scale</span>
             <span aria-hidden="true" className="text-[#0B0C0E]/20">
               —
             </span>
-            <span>MachinaFusion</span>
+            <span>{settings.brandName}</span>
             <span className="font-normal text-[#6B7280]">Websites · Apps · SEO</span>
             <span>Built to Scale</span>
           </div>
@@ -201,14 +209,25 @@ export function SceneMarqueeFooter({
               onClick={() => onNavigate("#vision")}
               className="flex cursor-pointer items-center gap-2.5 text-left"
             >
-              <MachinaMark className="h-8 w-8" />
+              {settings.logoUrl ? (
+                <Image
+                  src={settings.logoUrl}
+                  alt={settings.logoAlt}
+                  width={32}
+                  height={32}
+                  unoptimized
+                  className="h-8 w-8 rounded-full object-contain"
+                />
+              ) : (
+                <MachinaMark className="h-8 w-8" />
+              )}
               <span className="text-[17px] font-semibold tracking-[-0.03em] text-[#0B0C0E]">
-                MachinaFusion
+                {settings.brandName}
               </span>
             </button>
             <p className="mt-4 max-w-sm text-[13.5px] leading-[1.6] text-[#6B7280]">
-              Digital product &amp; growth studio designing conversion-focused websites, scalable web
-              &amp; mobile apps, and technical SEO systems.
+              {settings.footerIntro ||
+                "Digital product and growth studio designing conversion-focused websites, scalable apps, and technical SEO systems."}
             </p>
           </div>
 
@@ -243,6 +262,15 @@ export function SceneMarqueeFooter({
                     className="cursor-pointer transition-colors hover:text-[#6B7280]"
                   >
                     Projects
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("#videos")}
+                    className="cursor-pointer transition-colors hover:text-[#6B7280]"
+                  >
+                    Videos
                   </button>
                 </li>
                 <li>
@@ -289,12 +317,40 @@ export function SceneMarqueeFooter({
                 Book a Discovery Call
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
+              <div className="mt-3 space-y-1 text-[12px] text-[#6B7280]">
+                {settings.email && (
+                  <a className="block hover:text-[#0B0C0E]" href={`mailto:${settings.email}`}>
+                    {settings.email}
+                  </a>
+                )}
+                {settings.phone && (
+                  <a className="block hover:text-[#0B0C0E]" href={`tel:${settings.phone}`}>
+                    {settings.phone}
+                  </a>
+                )}
+                {settings.location && <p>{settings.location}</p>}
+                {settings.socialLinks.length > 0 && (
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1">
+                    {settings.socialLinks.map((link) => (
+                      <a
+                        key={`${link.label}-${link.href}`}
+                        href={link.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="hover:text-[#0B0C0E]"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#0B0C0E]/[0.08] pt-6 text-[12px] text-[#6B7280] sm:flex-row sm:items-center">
-          <p>© 2026 MachinaFusion Studio. All rights reserved.</p>
+          <p>{settings.copyrightText || `© ${settings.brandName}. All rights reserved.`}</p>
           <p className="mf-font-mono text-[11px] tracking-[0.06em]">
             WEBSITES · APPS · TECHNICAL SEO
           </p>

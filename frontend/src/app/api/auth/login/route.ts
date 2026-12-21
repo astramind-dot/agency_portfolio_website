@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import bcrypt from "bcryptjs";
 import { getDatabase } from "@/lib/mongodb";
 import { handleOptions, jsonResponse } from "@/lib/api-utils";
+import { setAdminSessionCookie } from "@/lib/admin-session";
 
 export async function OPTIONS(request: NextRequest) {
   return handleOptions(request);
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Login successful
-    return jsonResponse(
+    const response = jsonResponse(
       {
         success: true,
         message: "Login successful",
@@ -50,6 +51,8 @@ export async function POST(request: NextRequest) {
       200,
       origin,
     );
+    setAdminSessionCookie(response, admin.email);
+    return response;
   } catch (error) {
     console.error("Login error:", error);
     return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);

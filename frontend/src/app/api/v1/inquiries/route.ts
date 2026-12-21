@@ -47,9 +47,7 @@ function getClientIp(request: NextRequest): string {
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
   const windowStart = now - RATE_LIMIT_WINDOW_MS;
-  const recentTimestamps = (rateLimitStore.get(ip) ?? []).filter(
-    (ts) => ts > windowStart,
-  );
+  const recentTimestamps = (rateLimitStore.get(ip) ?? []).filter((ts) => ts > windowStart);
 
   if (recentTimestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
     rateLimitStore.set(ip, recentTimestamps);
@@ -112,11 +110,7 @@ export async function POST(request: NextRequest) {
     try {
       rawBody = await request.json();
     } catch {
-      return jsonResponse(
-        { success: false, message: "Invalid JSON request body." },
-        400,
-        origin,
-      );
+      return jsonResponse({ success: false, message: "Invalid JSON request body." }, 400, origin);
     }
 
     const parsed = inquirySchema.safeParse(rawBody);
@@ -143,8 +137,7 @@ export async function POST(request: NextRequest) {
       return jsonResponse(
         {
           success: true,
-          message:
-            "Thanks for reaching out. Your note is on its way, and we’ll be in touch soon.",
+          message: "Thanks for reaching out. Your note is on its way, and we’ll be in touch soon.",
         },
         200,
         origin,
@@ -251,8 +244,7 @@ export async function POST(request: NextRequest) {
     return jsonResponse(
       {
         success: true,
-        message:
-          "Thanks for reaching out. Your note is on its way, and we’ll be in touch soon.",
+        message: "Thanks for reaching out. Your note is on its way, and we’ll be in touch soon.",
         data: {
           id: inquiryId,
           confirmationSent: emailResult.confirmationSent,
@@ -265,26 +257,31 @@ export async function POST(request: NextRequest) {
     console.error("Error processing contact inquiry:", error);
 
     const smtpError = error as Error & { code?: string; responseCode?: number };
+    const isAuthenticationError = smtpError.code === "EAUTH" || smtpError.responseCode === 535;
+    const isConnectionError =
+      smtpError.code === "ECONNECTION" ||
+      smtpError.code === "ETIMEDOUT" ||
+      smtpError.code === "ESOCKET";
+    const errorMessage = error instanceof Error ? error.message : "";
     const isConfigError =
-      error instanceof Error &&
-      (error.message.includes("Email service is not configured") ||
-        error.message.includes("No recipient email configured") ||
-        error.message.includes("Invalid SMTP_PORT") ||
-        // Nodemailer/Gmail: bad credentials (535), refused/timed-out SMTP
-        smtpError.code === "EAUTH" ||
-        smtpError.code === "ECONNECTION" ||
-        smtpError.code === "ETIMEDOUT" ||
-        smtpError.code === "ESOCKET" ||
-        smtpError.responseCode === 535);
+      errorMessage.includes("Email service is not configured") ||
+      errorMessage.includes("No recipient email configured") ||
+      errorMessage.includes("Invalid SMTP_PORT");
+
+    const message = isAuthenticationError
+      ? "Gmail rejected the SMTP credentials. Check SMTP_USER and set SMTP_PASS to a valid Google App Password."
+      : isConnectionError
+        ? "Could not connect to the SMTP server. Check the SMTP host, port, and server network access."
+        : isConfigError
+          ? "The email service is missing required SMTP settings on the server."
+          : "We couldn’t send your message just now. Please try again in a moment.";
 
     return jsonResponse(
       {
         success: false,
-        message: isConfigError
-          ? "The email service is not configured yet. Please configure SMTP credentials on the server."
-          : "We couldn’t send your message just now. Please try again in a moment.",
+        message,
       },
-      isConfigError ? 503 : 502,
+      isConfigError || isAuthenticationError || isConnectionError ? 503 : 502,
       origin,
     );
   }

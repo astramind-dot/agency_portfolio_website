@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { SiteSettings } from "@/types/content";
+import { useThemeMode } from "@/providers/theme-provider";
 
 export function Header({ settings }: { settings: SiteSettings }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
+  const { theme, toggleTheme } = useThemeMode();
 
   useEffect(() => {
     if (!open) return;
@@ -76,6 +78,16 @@ export function Header({ settings }: { settings: SiteSettings }) {
             Start a project <ArrowUpRight size={15} />
           </Link>
         </Button>
+
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        >
+          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
 
         <button
           type="button"

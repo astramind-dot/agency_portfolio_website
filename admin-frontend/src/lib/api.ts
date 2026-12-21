@@ -14,10 +14,12 @@ async function request<T>(
 ): Promise<ApiResponse<T>> {
   const res = await fetch(`${BASE}${path}`, {
     headers: { "Content-Type": "application/json" },
+    credentials: "include",
     ...options,
   });
   const json = await res.json();
-  if (!res.ok) return { success: false, message: json.message ?? "Request failed" };
+  if (!res.ok)
+    return { success: false, message: json.message ?? "Request failed" };
   return json;
 }
 
@@ -30,6 +32,10 @@ export async function login(email: string, password: string) {
   });
 }
 
+export async function logout() {
+  return request<never>("/api/auth/logout", { method: "POST" });
+}
+
 // ── Projects ──────────────────────────────────────────────────────────────────
 
 export async function getProjects(): Promise<Project[]> {
@@ -37,7 +43,9 @@ export async function getProjects(): Promise<Project[]> {
   return res.data ?? [];
 }
 
-export async function createProject(data: Omit<Project, "id"> & { id: string }) {
+export async function createProject(
+  data: Omit<Project, "id"> & { id: string },
+) {
   return request<Project>("/api/projects", {
     method: "POST",
     body: JSON.stringify(data),
@@ -141,6 +149,7 @@ export async function uploadImage(
 
   const res = await fetch(`${BASE}/api/upload`, {
     method: "POST",
+    credentials: "include",
     body: formData,
   });
   const json = await res.json();

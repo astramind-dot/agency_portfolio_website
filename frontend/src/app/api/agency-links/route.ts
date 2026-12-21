@@ -1,6 +1,11 @@
 import { NextRequest } from "next/server";
+import { revalidateTag } from "next/cache";
+import type { Document, Filter } from "mongodb";
 import { getDatabase } from "@/lib/mongodb";
-import { corsHeaders, handleOptions, jsonResponse } from "@/lib/api-utils";
+import { handleOptions, jsonResponse } from "@/lib/api-utils";
+import { requireAdmin } from "@/lib/admin-session";
+
+const settingsFilter = (id: string) => ({ _id: id }) as unknown as Filter<Document>;
 
 export async function OPTIONS(request: NextRequest) {
   return handleOptions(request);
@@ -12,12 +17,14 @@ export async function OPTIONS(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
 
   try {
     const db = await getDatabase();
     const settingsCollection = db.collection("site_settings");
 
-    const settings = await settingsCollection.findOne({ _id: "agency_links" } as any);
+    const settings = await settingsCollection.findOne(settingsFilter("agency_links"));
 
     if (!settings) {
       // Return default empty structure if not found
@@ -59,6 +66,8 @@ export async function GET(request: NextRequest) {
  */
 export async function PUT(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
 
   try {
     const body = await request.json();
@@ -92,7 +101,7 @@ export async function PUT(request: NextRequest) {
 
     // Update or insert agency links
     await settingsCollection.updateOne(
-      { _id: "agency_links" } as any,
+      settingsFilter("agency_links"),
       {
         $set: {
           whatsappUrl,
@@ -103,6 +112,7 @@ export async function PUT(request: NextRequest) {
       },
       { upsert: true },
     );
+    revalidateTag("public-content:site-settings", { expire: 0 });
 
     return jsonResponse(
       {
@@ -129,6 +139,8 @@ export async function PUT(request: NextRequest) {
  */
 export async function PATCH(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
 
   try {
     const body = await request.json();
@@ -192,13 +204,14 @@ export async function PATCH(request: NextRequest) {
     const settingsCollection = db.collection("site_settings");
 
     await settingsCollection.updateOne(
-      { _id: "agency_links" } as any,
+      settingsFilter("agency_links"),
       { $set: updates },
       { upsert: true },
     );
+    revalidateTag("public-content:site-settings", { expire: 0 });
 
     // Fetch updated document
-    const updated = await settingsCollection.findOne({ _id: "agency_links" } as any);
+    const updated = await settingsCollection.findOne(settingsFilter("agency_links"));
 
     return jsonResponse(
       {

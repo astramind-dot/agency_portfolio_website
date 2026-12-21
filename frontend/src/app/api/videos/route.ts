@@ -1,8 +1,9 @@
 import { NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { getDatabase } from "@/lib/mongodb";
-import { corsHeaders, handleOptions, jsonResponse } from "@/lib/api-utils";
+import { handleOptions, jsonResponse } from "@/lib/api-utils";
 import { extractYouTubeVideoId, normalizeYouTubeVideoId } from "@/lib/youtube";
+import { requireAdmin } from "@/lib/admin-session";
 import type { Video } from "@/types/content";
 
 export async function OPTIONS(request: NextRequest) {
@@ -15,21 +16,23 @@ export async function OPTIONS(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
 
   try {
     const db = await getDatabase();
     const videosCollection = db.collection<Video>("videos");
 
-    const videos = await videosCollection
-      .find({})
-      .sort({ sortOrder: 1 })
-      .toArray();
+    const videos = await videosCollection.find({}).sort({ sortOrder: 1 }).toArray();
 
     // Remove MongoDB _id from response and normalize youtubeVideoId
-    const cleanVideos = videos.map(({ _id, ...video }) => ({
-      ...video,
-      youtubeVideoId: normalizeYouTubeVideoId(video.youtubeVideoId),
-    }));
+    const cleanVideos = videos.map(({ _id, ...video }) => {
+      void _id;
+      return {
+        ...video,
+        youtubeVideoId: normalizeYouTubeVideoId(video.youtubeVideoId),
+      };
+    });
 
     return jsonResponse(
       {
@@ -37,15 +40,11 @@ export async function GET(request: NextRequest) {
         data: cleanVideos,
       },
       200,
-      origin
+      origin,
     );
   } catch (error) {
     console.error("Error fetching videos:", error);
-    return jsonResponse(
-      { success: false, message: "Internal server error" },
-      500,
-      origin
-    );
+    return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);
   }
 }
 
@@ -55,6 +54,8 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
 
   try {
     const body = await request.json();
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest) {
         return jsonResponse(
           { success: false, message: `${field} is required and must be a string` },
           400,
-          origin
+          origin,
         );
       }
     }
@@ -76,18 +77,14 @@ export async function POST(request: NextRequest) {
       return jsonResponse(
         { success: false, message: "Invalid YouTube URL or video ID" },
         400,
-        origin
+        origin,
       );
     }
 
     // Validate status
     const validStatuses = ["DRAFT", "PUBLISHED", "ARCHIVED"];
     if (body.status && !validStatuses.includes(body.status)) {
-      return jsonResponse(
-        { success: false, message: "Invalid status value" },
-        400,
-        origin
-      );
+      return jsonResponse({ success: false, message: "Invalid status value" }, 400, origin);
     }
 
     const db = await getDatabase();
@@ -99,7 +96,7 @@ export async function POST(request: NextRequest) {
       return jsonResponse(
         { success: false, message: "Video with this ID already exists" },
         409,
-        origin
+        origin,
       );
     }
 
@@ -117,7 +114,7 @@ export async function POST(request: NextRequest) {
       isSample: body.isSample || false,
     };
 
-    await videosCollection.insertOne(newVideo as any);
+    await videosCollection.insertOne(newVideo);
     revalidateTag("public-content:videos", { expire: 0 });
 
     return jsonResponse(
@@ -127,14 +124,10 @@ export async function POST(request: NextRequest) {
         data: newVideo,
       },
       201,
-      origin
+      origin,
     );
   } catch (error) {
     console.error("Error creating video:", error);
-    return jsonResponse(
-      { success: false, message: "Internal server error" },
-      500,
-      origin
-    );
+    return jsonResponse({ success: false, message: "Internal server error" }, 500, origin);
   }
 }

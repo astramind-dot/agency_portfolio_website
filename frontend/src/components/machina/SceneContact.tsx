@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
+import type { SiteSettings } from "@/types/content";
 
 const contactSchema = z.object({
   name: z
@@ -52,7 +53,7 @@ const BUDGET_OPTIONS = ["$2k – $5k", "$5k – $10k", "$10k – $25k", "$25k+"]
 
 const TIMELINE_OPTIONS = ["ASAP", "Within 1–2 months", "Flexible"] as const;
 
-export function SceneContact() {
+export function SceneContact({ settings }: { settings: SiteSettings }) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
@@ -69,6 +70,7 @@ export function SceneContact() {
     message: string;
   } | null>(null);
   const [serverError, setServerError] = useState<string>("");
+  const contactEmail = settings.email;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -126,13 +128,17 @@ export function SceneContact() {
   }, []);
 
   const handleCopyEmail = async () => {
+    if (!contactEmail) {
+      toast.info("Email contact details have not been configured yet.");
+      return;
+    }
     try {
-      await navigator.clipboard.writeText("hello@machinafusion.ai");
+      await navigator.clipboard.writeText(contactEmail);
       setCopied(true);
       toast.success("Email copied to clipboard");
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      toast.info("Reach us at hello@machinafusion.ai");
+      toast.info(`Reach us at ${contactEmail}`);
     }
   };
 
@@ -185,8 +191,7 @@ export function SceneContact() {
 
       if (!response.ok || !body?.success) {
         const msg =
-          body?.message ||
-          "We could not send your inquiry right now. Please email us directly at hello@machinafusion.ai.";
+          body?.message || "We could not send your inquiry right now. Please try again shortly.";
         setServerError(msg);
         toast.error(msg);
         return;
@@ -202,8 +207,7 @@ export function SceneContact() {
       formRef.current?.reset();
       toast.success("Inquiry sent successfully!");
     } catch {
-      const fallback =
-        "Network error while sending inquiry. You can also reach us directly at hello@machinafusion.ai.";
+      const fallback = "Network error while sending inquiry. Please try again shortly.";
       setServerError(fallback);
       toast.error(fallback);
     } finally {
@@ -268,12 +272,16 @@ export function SceneContact() {
                   <p className="mf-font-mono text-[10px] tracking-[0.12em] text-[#6B7280] uppercase">
                     Direct Email
                   </p>
-                  <a
-                    href="mailto:hello@machinafusion.ai"
-                    className="text-[14.5px] font-semibold tracking-[-0.02em] text-[#0B0C0E] hover:underline"
-                  >
-                    hello@machinafusion.ai
-                  </a>
+                  {contactEmail ? (
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className="text-[14.5px] font-semibold tracking-[-0.02em] text-[#0B0C0E] hover:underline"
+                    >
+                      {contactEmail}
+                    </a>
+                  ) : (
+                    <span className="text-[13px] text-[#6B7280]">Use the enquiry form below</span>
+                  )}
                 </div>
               </div>
 
@@ -293,10 +301,10 @@ export function SceneContact() {
               </span>
               <div>
                 <p className="mf-font-mono text-[10px] tracking-[0.12em] text-[#6B7280] uppercase">
-                  Operating Worldwide
+                  {settings.location ? "Location" : "Contact"}
                 </p>
                 <p className="text-[13.5px] text-[#6B7280]">
-                  Remote-first studio · US, EU &amp; APAC timezones
+                  {settings.location || "Use the enquiry form for project details."}
                 </p>
               </div>
             </div>
@@ -444,9 +452,7 @@ export function SceneContact() {
                     aria-invalid={Boolean(errors.name)}
                     className="w-full rounded-2xl border border-[#0B0C0E]/12 bg-[#F7F7F8] px-4 py-3 text-[14px] text-[#0B0C0E] placeholder:text-[#6B7280]/70 transition-colors focus:border-[#0B0C0E] focus:bg-white focus:outline-none"
                   />
-                  {errors.name && (
-                    <p className="mt-1.5 text-[12px] text-red-600">{errors.name}</p>
-                  )}
+                  {errors.name && <p className="mt-1.5 text-[12px] text-red-600">{errors.name}</p>}
                 </div>
 
                 <div>
@@ -474,10 +480,7 @@ export function SceneContact() {
               {/* Project Brief Textarea */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label
-                    htmlFor="mf-message"
-                    className="text-[12.5px] font-medium text-[#0B0C0E]"
-                  >
+                  <label htmlFor="mf-message" className="text-[12.5px] font-medium text-[#0B0C0E]">
                     Project details
                   </label>
                   <span className="mf-font-mono text-[10.5px] text-[#6B7280]">
@@ -509,7 +512,7 @@ export function SceneContact() {
                     className="mt-0.5 h-4 w-4 rounded border-[#0B0C0E]/25 accent-[#0B0C0E]"
                   />
                   <span>
-                    I agree to let MachinaFusion review this inquiry under our{" "}
+                    I agree to let {settings.brandName} review this inquiry under our{" "}
                     <Link href="/privacy" className="font-medium text-[#0B0C0E] underline">
                       Privacy Notice
                     </Link>

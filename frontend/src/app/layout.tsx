@@ -8,6 +8,7 @@ import { siteConfig } from "@/config/site";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { RouteTransitionLoader } from "@/components/motion/route-transition-loader";
 import { getSiteSettings } from "@/lib/content";
+import { ThemeProvider } from "@/providers/theme-provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -15,8 +16,7 @@ export const metadata: Metadata = {
     default: "MachinaFusion — Intelligence that feels",
     template: "%s — MachinaFusion",
   },
-  description:
-    "Bridging the gap between humanity and robotics for a safer, more connected future.",
+  description: "Bridging the gap between humanity and robotics for a safer, more connected future.",
   applicationName: "MachinaFusion",
   openGraph: {
     type: "website",
@@ -52,19 +52,21 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" data-theme="light">
       <body>
-        <QueryProvider>
-          <SiteChrome settings={settings}>{children}</SiteChrome>
-          <Toaster richColors position="top-right" />
-          <RouteTransitionLoader />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
-            }}
-          />
-        </QueryProvider>
+        <ThemeProvider>
+          <QueryProvider>
+            <SiteChrome settings={settings}>{children}</SiteChrome>
+            <Toaster richColors position="top-right" />
+            <RouteTransitionLoader />
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
+              }}
+            />
+          </QueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

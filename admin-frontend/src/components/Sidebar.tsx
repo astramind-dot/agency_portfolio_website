@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { clearAuthed } from "@/lib/auth";
+import { logout } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const nav = [
@@ -32,9 +33,15 @@ export function Sidebar() {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  function handleLogout() {
-    clearAuthed();
-    router.replace("/login");
+  async function handleLogout() {
+    try {
+      await logout();
+    } catch {
+      // Always clear the local dashboard state if the API is offline.
+    } finally {
+      clearAuthed();
+      router.replace("/login");
+    }
   }
 
   const sidebarContent = (

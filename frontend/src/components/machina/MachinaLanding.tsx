@@ -6,12 +6,14 @@ import { MachinaHeader, type NavTabId } from "./MachinaHeader";
 import { SceneHero } from "./SceneHero";
 import { SceneViewport } from "./SceneViewport";
 import { SceneProjects } from "./SceneProjects";
+import { SceneVideos } from "./SceneVideos";
 import { SceneMetrics } from "./SceneMetrics";
 import { SceneHardware } from "./SceneHardware";
 import { SceneMarqueeFooter } from "./SceneMarqueeFooter";
 import { SceneContact } from "./SceneContact";
+import type { SiteSettings } from "@/types/content";
 
-export function MachinaLanding() {
+export function MachinaLanding({ settings }: { settings: SiteSettings }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const [activeTab, setActiveTab] = useState<NavTabId>("vision");
@@ -79,6 +81,7 @@ export function MachinaLanding() {
           { selector: "#vision", tab: "vision" },
           { selector: "#tech", tab: "tech" },
           { selector: "#projects", tab: "projects" },
+          { selector: "#videos", tab: "videos" },
           { selector: "#adapted", tab: "adapted" },
           { selector: "#contact", tab: "contact" },
         ];
@@ -114,18 +117,8 @@ export function MachinaLanding() {
             { y: 0, opacity: 1, duration: 0.7 },
             0,
           )
-          .fromTo(
-            "[data-hero-line-left]",
-            { yPercent: 105 },
-            { yPercent: 0, duration: 0.9 },
-            0.06,
-          )
-          .fromTo(
-            "[data-hero-line-right]",
-            { yPercent: 105 },
-            { yPercent: 0, duration: 0.9 },
-            0.16,
-          )
+          .fromTo("[data-hero-line-left]", { yPercent: 105 }, { yPercent: 0, duration: 0.9 }, 0.06)
+          .fromTo("[data-hero-line-right]", { yPercent: 105 }, { yPercent: 0, duration: 0.9 }, 0.16)
           .fromTo(
             "[data-hero-float-left]",
             { x: -48, opacity: 0 },
@@ -190,11 +183,7 @@ export function MachinaLanding() {
             { x: "-8vw", scale: 1.05, rotate: -1.6, ease: "none" },
             0,
           )
-          .to(
-            "[data-hero-synapse-core]",
-            { scale: 1.16, y: -12, ease: "none" },
-            0,
-          );
+          .to("[data-hero-synapse-core]", { scale: 1.16, y: -12, ease: "none" }, 0);
 
         // ------------------------------------------------------------------
         // SCENE 2: Rounded-3xl Viewport Scale & Title Cross-Fade (Desktop)
@@ -377,16 +366,18 @@ export function MachinaLanding() {
 
   return (
     <div ref={rootRef} className="mf-page min-h-screen bg-[#F7F7F8] text-[#0B0C0E]">
-      <MachinaHeader activeTab={activeTab} onNavigate={handleNavigate} />
+      <MachinaHeader settings={settings} activeTab={activeTab} onNavigate={handleNavigate} />
       <main>
-        <SceneHero onNavigate={handleNavigate} />
+        <SceneHero brandName={settings.brandName} onNavigate={handleNavigate} />
         <SceneViewport />
         <SceneProjects />
+        <SceneVideos />
         <SceneMetrics />
         <SceneHardware />
         <SceneMarqueeFooter
+          settings={settings}
           onNavigate={handleNavigate}
-          contactSection={<SceneContact />}
+          contactSection={<SceneContact settings={settings} />}
         />
       </main>
     </div>

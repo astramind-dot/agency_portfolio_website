@@ -2,6 +2,7 @@ import { Readable } from "node:stream";
 import multer from "multer";
 import { NextRequest } from "next/server";
 import { handleOptions, jsonResponse } from "@/lib/api-utils";
+import { requireAdmin } from "@/lib/admin-session";
 import { uploadBufferToCloudinary } from "@/lib/cloudinary";
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -25,9 +26,7 @@ const upload = multer({
   },
   fileFilter: (_req, file, callback) => {
     if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
-      callback(
-        new multer.MulterError("LIMIT_UNEXPECTED_FILE", file.fieldname),
-      );
+      callback(new multer.MulterError("LIMIT_UNEXPECTED_FILE", file.fieldname));
       return;
     }
     callback(null, true);
@@ -90,6 +89,8 @@ export async function OPTIONS(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
 
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.includes("multipart/form-data")) {
@@ -104,11 +105,7 @@ export async function POST(request: NextRequest) {
     const { file, folder } = await runMulterSingle(request);
 
     if (!file) {
-      return jsonResponse(
-        { success: false, message: "No image file provided" },
-        400,
-        origin,
-      );
+      return jsonResponse({ success: false, message: "No image file provided" }, 400, origin);
     }
 
     const result = await uploadBufferToCloudinary(file.buffer, {

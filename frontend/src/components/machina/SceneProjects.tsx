@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { ArrowUpRight, ExternalLink, Layers, Sparkles } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import type { Project } from "@/types/content";
 
 export type ProjectFilter = "All" | "Websites" | "Apps" | "SEO";
 
@@ -16,94 +19,40 @@ export interface AgencyProject {
   year: string;
   accent: string;
   bars: [number, number, number, number, number];
+  imageUrl?: string;
   // DEMO LINK: Replace "#demo-..." with your real live URL, e.g. "https://example.com"
   liveUrl: string;
 }
 
-const DEMO_PROJECTS: AgencyProject[] = [
-  {
-    id: "edusphere-lms",
-    title: "EduSphere Academy",
-    sector: "Education · Website & LMS",
-    category: "Websites",
-    description:
-      "Interactive EdTech marketing platform and cohort learning portal built with Next.js, serving 45k+ monthly learners with instant page transitions.",
-    metrics: "99 Lighthouse · +140% Enrollments",
-    year: "2026",
-    accent: "from-sky-500/15 via-indigo-500/10 to-transparent",
-    bars: [0.55, 0.78, 0.65, 0.92, 1],
-    liveUrl: "#demo-edusphere",
-  },
-  {
-    id: "vaultflow-fintech",
-    title: "VaultFlow Treasury",
-    sector: "Fintech · Full-Stack Web App",
-    category: "Apps",
-    description:
-      "Real-time corporate treasury dashboard, multi-currency payout workflows, and encrypted audit ledger engineered for high-volume finance teams.",
-    metrics: "0.4s TTI · SOC2 Ready UI",
-    year: "2026",
-    accent: "from-emerald-500/15 via-teal-500/10 to-transparent",
-    bars: [0.72, 0.54, 0.88, 0.76, 0.96],
-    liveUrl: "#demo-vaultflow",
-  },
-  {
-    id: "kinetix-commerce",
-    title: "Kinetix Headless Store",
-    sector: "E-Commerce · Website & SEO",
-    category: "SEO",
-    description:
-      "Headless storefront rebuild with programmatic schema architecture, edge caching, and technical SEO cleanup that doubled organic revenue.",
-    metrics: "+215% Organic Traffic · 0.8s LCP",
-    year: "2025",
-    accent: "from-amber-500/15 via-orange-500/10 to-transparent",
-    bars: [0.42, 0.66, 0.74, 0.88, 1],
-    liveUrl: "#demo-kinetix",
-  },
-  {
-    id: "pulsecare-health",
-    title: "PulseCare Telehealth",
-    sector: "Healthcare · Web & Mobile App",
-    category: "Apps",
-    description:
-      "Cross-platform patient booking, encrypted video consultations, and real-time clinician scheduling app with zero-friction onboarding.",
-    metrics: "4.9★ App Rating · 82% Retention",
-    year: "2025",
-    accent: "from-cyan-500/15 via-sky-500/10 to-transparent",
-    bars: [0.64, 0.82, 0.7, 0.9, 0.85],
-    liveUrl: "#demo-pulsecare",
-  },
-  {
-    id: "stratagem-saas",
-    title: "Stratagem Cloud",
-    sector: "B2B SaaS · Brand & Website",
-    category: "Websites",
-    description:
-      "Editorial product launch website with interactive pricing calculators, motion storytelling, and modular component library.",
-    metrics: "3.2x Demo Conversion Lift",
-    year: "2026",
-    accent: "from-violet-500/15 via-slate-500/10 to-transparent",
-    bars: [0.5, 0.7, 0.84, 0.78, 0.95],
-    liveUrl: "#demo-stratagem",
-  },
-  {
-    id: "rankforge-seo",
-    title: "Lumina FinEdu Hub",
-    sector: "Finance Education · Technical SEO",
-    category: "SEO",
-    description:
-      "Content architecture, Core Web Vitals optimization, and semantic topic clusters ranking across 380+ high-intent financial keywords.",
-    metrics: "Top 3 SERP · 380+ Keywords",
-    year: "2025",
-    accent: "from-zinc-900/10 via-slate-500/10 to-transparent",
-    bars: [0.48, 0.62, 0.8, 0.91, 1],
-    liveUrl: "#demo-lumina",
-  },
-];
-
 const FILTERS: ProjectFilter[] = ["All", "Websites", "Apps", "SEO"];
 
 function ProjectPreviewVisual({ project, index }: { project: AgencyProject; index: number }) {
+  if (project.imageUrl) {
+    return (
+      <div
+        data-project-preview
+        className="mf-gpu group/image relative h-52 w-full overflow-hidden rounded-2xl border border-[#0B0C0E]/[0.07] bg-[#F7F7F8]"
+      >
+        <Image
+          src={project.imageUrl}
+          alt={`${project.title} project preview`}
+          fill
+          unoptimized
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 600px"
+          className="project-preview-image object-cover"
+        />
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/45 to-transparent px-4 py-3 text-white">
+          <span className="mf-font-mono text-[9px] tracking-[0.08em] uppercase">
+            Project preview
+          </span>
+          <span className="mf-font-mono text-[9px] tracking-[0.06em] uppercase">
+            {project.category} {"//"} {project.year}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       data-project-preview
@@ -187,6 +136,19 @@ function ProjectPreviewVisual({ project, index }: { project: AgencyProject; inde
 
 export function SceneProjects() {
   const [activeFilter, setActiveFilter] = useState<ProjectFilter>("All");
+  const {
+    data: cmsProjects,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["public-projects"],
+    queryFn: async (): Promise<Project[]> => {
+      const response = await fetch("/api/v1/projects", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Could not load projects");
+      return response.json();
+    },
+    staleTime: 60_000,
+  });
   const gridRef = useRef<HTMLDivElement | null>(null);
   const isFirstRender = useRef(true);
 
@@ -268,10 +230,29 @@ export function SceneProjects() {
     };
   }, [activeFilter]);
 
+  const sourceProjects =
+    cmsProjects?.map((project): AgencyProject => ({
+      id: project.id,
+      title: project.title,
+      sector: project.category,
+      category: /app|mobile/i.test(project.category)
+        ? "Apps"
+        : /seo|search/i.test(project.category)
+          ? "SEO"
+          : "Websites",
+      description: project.summary,
+      metrics: project.isConcept ? "Concept preview" : "Selected work",
+      year: "FEATURED",
+      accent: "from-sky-500/15 via-indigo-500/10 to-transparent",
+      bars: [0.55, 0.68, 0.74, 0.86, 0.94],
+      imageUrl: project.imageUrl,
+      liveUrl: project.websiteUrl || "#contact",
+    })) ?? [];
+
   const visibleProjects =
     activeFilter === "All"
-      ? DEMO_PROJECTS
-      : DEMO_PROJECTS.filter((project) => project.category === activeFilter);
+      ? sourceProjects
+      : sourceProjects.filter((project) => project.category === activeFilter);
 
   const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -290,10 +271,7 @@ export function SceneProjects() {
     e.currentTarget.style.transform = "";
   };
 
-  const handleLiveClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    project: AgencyProject,
-  ) => {
+  const handleLiveClick = (e: React.MouseEvent<HTMLAnchorElement>, project: AgencyProject) => {
     if (project.liveUrl.startsWith("#demo")) {
       e.preventDefault();
       toast.info(`${project.title} — Demo link placeholder`, {
@@ -350,10 +328,7 @@ export function SceneProjects() {
         </div>
 
         {/* 2-Column TechForm Grid: Left Cards Slide From Left, Right Cards Slide From Right */}
-        <div
-          ref={gridRef}
-          className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:gap-9"
-        >
+        <div ref={gridRef} className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:gap-9">
           {visibleProjects.map((project, index) => {
             const side = index % 2 === 0 ? "left" : "right";
             return (
@@ -429,6 +404,15 @@ export function SceneProjects() {
             );
           })}
         </div>
+        {visibleProjects.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-[#0B0C0E]/15 bg-white/70 px-6 py-10 text-center text-sm text-[#6B7280]">
+            {isLoading
+              ? "Loading published projects…"
+              : isError
+                ? "Projects could not be loaded. Please refresh the page in a moment."
+                : "No published projects yet. Publish a project from the admin dashboard to show it here."}
+          </p>
+        )}
       </div>
     </section>
   );

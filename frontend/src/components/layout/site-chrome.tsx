@@ -17,7 +17,12 @@ export function SiteChrome({
   const isMachinaHome = pathname === "/";
 
   if (isMachinaHome) {
-    return <>{children}</>;
+    return (
+      <>
+        {children}
+        <ChatWidget />
+      </>
+    );
   }
 
   return (

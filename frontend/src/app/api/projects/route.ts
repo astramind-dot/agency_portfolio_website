@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
+import { revalidateTag } from "next/cache";
 import { getDatabase } from "@/lib/mongodb";
-import { corsHeaders, handleOptions, jsonResponse } from "@/lib/api-utils";
+import { handleOptions, jsonResponse } from "@/lib/api-utils";
+import { requireAdmin } from "@/lib/admin-session";
 import type { Project } from "@/types/content";
 
 export async function OPTIONS(request: NextRequest) {
@@ -13,6 +15,8 @@ export async function OPTIONS(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
 
   try {
     const db = await getDatabase();
@@ -21,7 +25,10 @@ export async function GET(request: NextRequest) {
     const projects = await projectsCollection.find({}).sort({ sortOrder: 1 }).toArray();
 
     // Remove MongoDB _id from response
-    const cleanProjects = projects.map(({ _id, ...project }) => project);
+    const cleanProjects = projects.map(({ _id, ...project }) => {
+      void _id;
+      return project;
+    });
 
     return jsonResponse(
       {
@@ -43,6 +50,8 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const unauthorized = requireAdmin(request);
+  if (unauthorized) return unauthorized;
 
   try {
     const body = await request.json();
@@ -91,7 +100,8 @@ export async function POST(request: NextRequest) {
       imageUrl: body.imageUrl || undefined,
     };
 
-    await projectsCollection.insertOne(newProject as any);
+    await projectsCollection.insertOne(newProject);
+    revalidateTag("public-content:projects", { expire: 0 });
 
     return jsonResponse(
       {
