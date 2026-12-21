@@ -9,6 +9,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [checked, setChecked] = useState(false);
 
+  // Defer rendering protected dashboard children until sessionStorage auth state is verified on the client to prevent hydration mismatches.
   useEffect(() => {
     if (!isAuthed()) {
       router.replace("/login");
