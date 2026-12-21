@@ -119,6 +119,7 @@ async function getCachedSiteSettings(apiBaseUrl: string): Promise<SiteSettings> 
         : {};
     const pickText = (key: string, fallbackValue: string) =>
       typeof record[key] === "string" ? (record[key] as string) : fallbackValue;
+    // Enforce HTTPS-only external URLs for logos and social links retrieved from dynamic site settings.
     const safeHttpsUrl = (value: unknown) => {
       if (typeof value !== "string") return undefined;
       try {
