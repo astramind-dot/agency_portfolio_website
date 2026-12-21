@@ -55,6 +55,7 @@ export function MachinaHeader({
   });
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Measure button offsetLeft/offsetWidth in useLayoutEffect before paint so the sliding active-tab pill aligns without visual flicker.
   const measureActivePill = useCallback(() => {
     const activeEl = tabRefs.current[activeTab];
     const containerEl = groupRef.current;
