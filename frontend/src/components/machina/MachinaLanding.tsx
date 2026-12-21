@@ -41,6 +41,7 @@ export function MachinaLanding() {
     let cancelled = false;
     let cleanupFn: (() => void) | undefined;
 
+    // Dynamically import GSAP, ScrollTrigger, and Lenis on the client to avoid SSR window access and shrink the initial JS bundle.
     void (async () => {
       const [{ default: gsap }, { ScrollTrigger }, { default: LenisClass }] = await Promise.all([
         import("gsap"),
@@ -66,6 +67,7 @@ export function MachinaLanding() {
         lenisRef.current = lenisInstance;
         lenisInstance.on("scroll", ScrollTrigger.update);
 
+        // Convert GSAP's ticker time (seconds) to milliseconds for Lenis and disable lagSmoothing to keep scroll-linked triggers in sync.
         tickerHandler = (time: number) => {
           lenisInstance?.raf(time * 1000);
         };
