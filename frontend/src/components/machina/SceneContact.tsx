@@ -15,6 +15,7 @@ import {
 import { toast } from "sonner";
 import { z } from "zod";
 
+// Mirror the server-side Zod constraints in /api/v1/inquiries for instant inline feedback before network submission.
 const contactSchema = z.object({
   name: z
     .string()
