@@ -75,6 +75,7 @@ function statusBadge(s: PublishStatus) {
   return <Badge variant="secondary">{s}</Badge>;
 }
 
+// Generate a timestamp-based fallback slug/id when initializing the creation modal; user edits can override before POST /api/projects.
 function newBlankProject(): Omit<Project, "id"> & { id: string } {
   return {
     id: `project-${Date.now()}`,
