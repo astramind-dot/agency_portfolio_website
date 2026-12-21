@@ -42,6 +42,7 @@ type MulterReadableRequest = Readable & {
   body?: Record<string, string>;
 };
 
+// Bridge Web Fetch NextRequest into a Node Readable stream with explicit content-length so Multer can parse multipart/form-data in App Router.
 async function runMulterSingle(request: NextRequest): Promise<{
   file?: Express.Multer.File;
   folder: string;
